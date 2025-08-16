@@ -1,0 +1,72 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '3.4.7'
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.JWT'
+version = '0.0.1-SNAPSHOT'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+configurations {
+	compileOnly {
+		extendsFrom annotationProcessor
+	}
+}
+
+repositories {
+	mavenCentral()
+	maven {
+//		name = "tanzu-spring-releases"
+		url = "https://repo.spring.io/release/"
+	}
+}
+
+ext {
+	set('springCloudVersion', "2024.0.2")
+	set('tanzuScgExtensionsVersion', "1.0.0")
+}
+
+dependencies {
+	// Lombok
+	compileOnly 'org.projectlombok:lombok:1.18.30'
+	annotationProcessor 'org.projectlombok:lombok:1.18.30'
+
+	// Spring Boot dependencies (explicit versions to avoid resolution issues)
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa:3.4.7'
+	implementation 'org.springframework.boot:spring-boot-starter-security:3.4.7'
+	implementation 'org.springframework.boot:spring-boot-starter-web:3.4.7'
+
+	// Spring Cloud Gateway — make sure the version is compatible with Spring Boot 3.4.7
+	implementation 'org.springframework.cloud:spring-cloud-starter-gateway:4.1.2'
+
+	// MySQL connector (latest 8.x series, runtime only)
+	runtimeOnly 'com.mysql:mysql-connector-j:8.4.0'
+
+	// Testing
+	testImplementation 'org.springframework.boot:spring-boot-starter-test:3.4.7'
+	testImplementation 'org.springframework.security:spring-security-test:6.2.4'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
+
+	//JWT can't be get by spring initializer
+	implementation 'io.jsonwebtoken:jjwt-api:0.12.5'
+	implementation 'io.jsonwebtoken:jjwt-impl:0.12.5'
+	implementation 'io.jsonwebtoken:jjwt-jackson:0.12.5'
+	implementation 'org.springframework.boot:spring-boot-starter'
+}
+
+dependencyManagement {
+	imports {
+//		mavenBom "com.vmware.tanzu.springcloudgateway.extensions:extensions-bom:${tanzuScgExtensionsVersion}"
+		mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
+	}
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
